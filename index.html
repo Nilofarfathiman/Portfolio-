@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mohammed Thakir — Video Editor</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Outfit:wght@200;300;400;500;600&family=Space+Mono&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+
+:root {
+  --bg: #04030c;
+  --card: rgba(255,255,255,0.04);
+  --border: rgba(255,255,255,0.08);
+  --border-h: rgba(168,85,247,0.45);
+  --purple: #a855f7;
+  --violet: #7c3aed;
+  --blue: #3b82f6;
+  --cyan: #22d3ee;
+  --white: #f5f0ff;
+  --muted: rgba(245,240,255,0.42);
+  --mono: 'Space Mono', monospace;
+}
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: 'Outfit', sans-serif;
+  background: var(--bg);
+  color: var(--white);
+  overflow-x: hidden;
+  min-height: 100vh;
+}
+
+/* ── BLOBS ── */
+.scene { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+.blob { position: absolute; border-radius: 50%; filter: blur(100px); }
+.b1 { width: 600px; height: 600px; top: -200px; left: -200px; background: radial-gradient(circle, rgba(124,58,237,.35) 0%, transparent 60%); animation: b1m 20s ease-in-out infinite; }
+.b2 { width: 450px; height: 450px; bottom: -100px; right: -100px; background: radial-gradient(circle, rgba(59,130,246,.28) 0%, transparent 60%); animation: b2m 25s ease-in-out infinite; }
+@keyframes b1m { 0%,100%{transform:translate(0,0)} 50%{transform:translate(60px,50px)} }
+@keyframes b2m { 0%,100%{transform:translate(0,0)} 50%{transform:translate(-50px,-60px)} }
+
+/* ── LAYOUT ── */
+.wrap { position: relative; z-index: 2; max-width: 720px; margin: 0 auto; padding: 0 24px 80px; }
+
+/* ── HERO ── */
+.hero {
+  padding: 56px 0 48px;
+  border-bottom: 1px solid linear-gradient(90deg, transparent, var(--border), transparent);
+  position: relative;
+}
+
+.hero-badge {
+  display: inline-flex; align-items: center; gap: 8px;
+  font-family: var(--mono); font-size: 10px; letter-spacing: .18em; text-transform: uppercase;
+  color: var(--purple); background: rgba(168,85,247,.1);
+  border: 1px solid rgba(168,85,247,.25); border-radius: 100px;
+  padding: 6px 14px; margin-bottom: 28px;
+}
+.bdot { width: 7px; height: 7px; border-radius: 50%; background: var(--purple); box-shadow: 0 0 10px var(--purple); animation: dpulse 2s ease-in-out infinite; }
+@keyframes dpulse { 0%,100%{box-shadow:0 0 10px var(--purple)} 50%{box-shadow:0 0 22px var(--purple),0 0 36px rgba(168,85,247,.4)} }
+
+.hero-name {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: clamp(64px, 16vw, 120px);
+  line-height: .9; letter-spacing: .03em;
+  background: linear-gradient(150deg, #fff 0%, #c4b5fd 45%, #93c5fd 85%, #22d3ee 100%);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+  margin-bottom: 20px;
+}
+
+.hero-roles {
+  display: flex; flex-wrap: wrap; gap: 10px;
+  margin-bottom: 24px;
+}
+.role-tag {
+  font-family: var(--mono); font-size: 11px; letter-spacing: .1em;
+  color: var(--muted); background: rgba(255,255,255,.04);
+  border: 1px solid var(--border); border-radius: 6px;
+  padding: 5px 12px;
+}
+
+.hero-bio {
+  font-size: 15px; font-weight: 300; color: var(--muted);
+  line-height: 1.75; max-width: 520px;
+}
+
+.divider {
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(168,85,247,.4), rgba(59,130,246,.3), transparent);
+  margin: 40px 0;
+}
+
+/* ── SECTION ── */
+.sec { margin-bottom: 52px; }
+.sec-head {
+  display: flex; align-items: center; gap: 14px;
+  margin-bottom: 20px;
+}
+.sec-num { font-family: var(--mono); font-size: 10px; color: var(--purple); letter-spacing: .12em; }
+.sec-title {
+  font-family: 'Bebas Neue', sans-serif; font-size: 32px; letter-spacing: .08em;
+  background: linear-gradient(90deg, var(--white) 60%, var(--muted));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+}
+.sec-rule { flex: 1; height: 1px; background: linear-gradient(90deg, rgba(168,85,247,.25), transparent); }
+
+/* ── ABOUT ── */
+.about-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.acard {
+  background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+  padding: 22px 26px; backdrop-filter: blur(16px);
+  transition: border-color .3s, transform .3s, box-shadow .3s;
+}
+.acard:hover { border-color: var(--border-h); transform: translateY(-3px); box-shadow: 0 16px 48px rgba(0,0,0,.45), 0 0 28px rgba(168,85,247,.1); }
+.acard.full { grid-column: 1/-1; }
+.stat-n {
+  font-family: 'Bebas Neue', sans-serif; font-size: 52px; line-height: 1;
+  background: linear-gradient(135deg, var(--purple), var(--blue));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+}
+.stat-l { font-family: var(--mono); font-size: 10px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); margin-top: 4px; }
+.bio-text { font-size: 14px; font-weight: 300; color: rgba(245,240,255,.6); line-height: 1.8; }
+.bio-text strong { color: var(--white); font-weight: 500; }
+
+/* ── CONTACT ── */
+.cstack { display: flex; flex-direction: column; gap: 10px; }
+.crow {
+  display: flex; align-items: center; gap: 16px; padding: 16px 20px;
+  border-radius: 14px; background: var(--card); border: 1px solid var(--border);
+  text-decoration: none; color: inherit; backdrop-filter: blur(16px);
+  transition: all .3s; position: relative; overflow: hidden;
+}
+.crow::before { content:''; position:absolute; left:0; top:0; bottom:0; width:2px; background:linear-gradient(180deg,var(--purple),var(--blue)); transform:scaleY(0); transform-origin:bottom; transition:transform .3s; }
+.crow:hover { border-color: var(--border-h); transform: translateX(5px); box-shadow: 0 0 32px rgba(168,85,247,.1); }
+.crow:hover::before { transform: scaleY(1); }
+.cico { width: 40px; height: 40px; border-radius: 10px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 17px; background: rgba(168,85,247,.1); border: 1px solid rgba(168,85,247,.2); }
+.clbl { font-family: var(--mono); font-size: 9px; letter-spacing: .15em; text-transform: uppercase; color: var(--purple); }
+.cval { font-size: 14px; font-weight: 400; margin-top: 2px; }
+.carr { margin-left: auto; color: var(--muted); font-size: 16px; transition: transform .3s, color .3s; }
+.crow:hover .carr { transform: translateX(4px); color: var(--purple); }
+
+/* ── SKILLS ── */
+.sgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.skill {
+  padding: 18px 20px; border-radius: 14px; background: var(--card); border: 1px solid var(--border);
+  backdrop-filter: blur(16px); transition: all .3s; position: relative; overflow: hidden;
+}
+.skill::after { content:''; position:absolute; bottom:0; left:0; right:0; height:2px; background:linear-gradient(90deg,var(--purple),var(--cyan)); transform:scaleX(0); transform-origin:left; transition:transform .35s cubic-bezier(.16,1,.3,1); }
+.skill:hover { border-color: var(--border-h); transform: translateY(-3px); box-shadow: 0 14px 40px rgba(0,0,0,.4), 0 0 20px rgba(168,85,247,.08); }
+.skill:hover::after { transform: scaleX(1); }
+.s-ico { font-size: 24px; margin-bottom: 8px; }
+.s-name { font-size: 14px; font-weight: 500; }
+.s-desc { font-size: 11px; color: var(--muted); margin-top: 3px; font-weight: 300; }
+
+/* ── WORKS ── */
+.wgrid { display: grid; gap: 14px; }
+.witem {
+  border-radius: 16px; overflow: hidden; background: var(--card); border: 1px solid var(--border);
+  backdrop-filter: blur(16px); transition: all .35s;
+}
+.witem:hover { border-color: var(--border-h); transform: translateY(-3px); box-shadow: 0 20px 56px rgba(0,0,0,.5), 0 0 32px rgba(168,85,247,.1); }
+.wthumb {
+  aspect-ratio: 16/9; background: linear-gradient(135deg, #0c0a1a, #0f0f1e);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px;
+  cursor: pointer; position: relative; overflow: hidden;
+}
+.wthumb::before { content:''; position:absolute; inset:0; background:radial-gradient(ellipse at center,rgba(124,58,237,.1),transparent 65%); }
+.wlbl { font-family: var(--mono); font-size: 10px; letter-spacing: .15em; color: var(--muted); text-transform: uppercase; position: relative; }
+.pring {
+  width: 58px; height: 58px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+  background: linear-gradient(135deg, var(--violet), var(--blue));
+  animation: rpulse 2.5s ease-in-out infinite; transition: transform .3s; position: relative;
+}
+.witem:hover .pring { transform: scale(1.1); }
+@keyframes rpulse { 0%,100%{box-shadow:0 0 0 0 rgba(168,85,247,.45)} 50%{box-shadow:0 0 0 16px rgba(168,85,247,0)} }
+.pring svg { width: 20px; height: 20px; fill: white; margin-left: 3px; }
+.winfo { padding: 14px 18px; display: flex; align-items: center; justify-content: space-between; border-top: 1px solid var(--border); }
+.wtitle { font-size: 14px; font-weight: 500; }
+.wsub { font-size: 10px; color: var(--muted); margin-top: 2px; font-family: var(--mono); letter-spacing: .06em; }
+.wtag { font-size: 9px; letter-spacing: .12em; text-transform: uppercase; padding: 4px 10px; border-radius: 100px; font-family: var(--mono); background: rgba(168,85,247,.12); border: 1px solid rgba(168,85,247,.25); color: var(--purple); }
+
+/* ── SERVICES ── */
+.svgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.srv {
+  padding: 24px 20px; border-radius: 14px; background: var(--card); border: 1px solid var(--border);
+  backdrop-filter: blur(16px); transition: all .3s;
+}
+.srv:hover { border-color: var(--border-h); transform: translateY(-3px); box-shadow: 0 16px 44px rgba(0,0,0,.4); }
+.sv-ico { font-size: 26px; margin-bottom: 12px; }
+.sv-name { font-family: 'Bebas Neue', sans-serif; font-size: 20px; letter-spacing: .06em; margin-bottom: 6px; }
+.sv-desc { font-size: 12px; color: var(--muted); line-height: 1.6; font-weight: 300; }
+
+/* ── LANGUAGES ── */
+.lrow { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.litem {
+  display: flex; align-items: center; gap: 14px; padding: 20px 22px;
+  border-radius: 14px; background: var(--card); border: 1px solid var(--border);
+  backdrop-filter: blur(16px); transition: all .3s;
+}
+.litem:hover { border-color: var(--border-h); transform: translateY(-3px); box-shadow: 0 14px 38px rgba(0,0,0,.4); }
+.lemoji { font-size: 28px; }
+.lname { font-size: 16px; font-weight: 500; }
+.llevel { font-size: 10px; color: var(--purple); font-family: var(--mono); letter-spacing: .1em; margin-top: 3px; }
+
+/* ── FOOTER ── */
+.footer {
+  margin-top: 20px; padding-top: 32px;
+  border-top: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;
+}
+.ft-name { font-family: 'Bebas Neue', sans-serif; font-size: 24px; letter-spacing: .08em; background: linear-gradient(90deg, var(--purple), var(--blue)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+.ft-copy { font-family: var(--mono); font-size: 10px; color: var(--muted); letter-spacing: .1em; }
+
+@media(max-width:480px){
+  .about-grid, .sgrid, .svgrid, .lrow { grid-template-columns: 1fr; }
+  .acard.full { grid-column: auto; }
+  .hero-name { font-size: 56px; }
+}
+</style>
+</head>
+<body>
+
+<div class="scene">
+  <div class="blob b1"></div>
+  <div class="blob b2"></div>
+</div>
+
+<div class="wrap">
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-badge"><div class="bdot"></div> Available for Projects</div>
+    <h1 class="hero-name">MOHAMMED<br>THAKIR</h1>
+    <div class="hero-roles">
+      <span class="role-tag">Video Editor</span>
+      <span class="role-tag">Colorist</span>
+      <span class="role-tag">Motion Graphics</span>
+    </div>
+    <p class="hero-bio">Crafting cinematic and creative edits — turning raw footage into visual stories that move people.</p>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- ABOUT -->
+  <section class="sec">
+    <div class="sec-head">
+      <span class="sec-num">01</span>
+      <h2 class="sec-title">About</h2>
+      <div class="sec-rule"></div>
+    </div>
+    <div class="about-grid">
+      <div class="acard">
+        <div class="stat-n">1</div>
+        <div class="stat-l">Year of Experience</div>
+      </div>
+      <div class="acard">
+        <div class="stat-n">∞</div>
+        <div class="stat-l">Passion for the Craft</div>
+      </div>
+      <div class="acard full">
+        <p class="bio-text">
+          I'm <strong>Mohammed Thakir</strong>, a video editor who lives for the craft of visual storytelling.
+          From tight cinematic cuts to fluid motion graphics, I turn raw footage into
+          <strong>experiences that hit different</strong>. Every frame is intentional. Every transition earns its place.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- CONTACT -->
+  <section class="sec">
+    <div class="sec-head">
+      <span class="sec-num">02</span>
+      <h2 class="sec-title">Contact</h2>
+      <div class="sec-rule"></div>
+    </div>
+    <div class="cstack">
+      <a class="crow" href="/cdn-cgi/l/email-protection#8ce1e3e4ede1e1e9e8f8e4ede7e5fecce9e1ede5e0a2efe3e1">
+        <div class="cico">✉️</div>
+        <div><div class="clbl">Email</div><div class="cval"><span class="__cf_email__" data-cfemail="583537303935353d3c2c303933312a183d35393134763b3735">[email&#160;protected]</span></div></div>
+        <div class="carr">→</div>
+      </a>
+      <a class="crow" href="tel:+91XXXXXXXXXX">
+        <div class="cico">📱</div>
+        <div><div class="clbl">Phone</div><div class="cval">+91 XXXXX XXXXX</div></div>
+        <div class="carr">→</div>
+      </a>
+
+    </div>
+  </section>
+
+  <!-- SKILLS -->
+  <section class="sec">
+    <div class="sec-head">
+      <span class="sec-num">03</span>
+      <h2 class="sec-title">Skills</h2>
+      <div class="sec-rule"></div>
+    </div>
+    <div class="sgrid">
+      <div class="skill"><div class="s-ico">🎬</div><div class="s-name">Premiere Pro</div><div class="s-desc">Professional timeline editing</div></div>
+      <div class="skill"><div class="s-ico">✨</div><div class="s-name">After Effects</div><div class="s-desc">VFX &amp; compositing</div></div>
+      <div class="skill"><div class="s-ico">🎨</div><div class="s-name">Color Grading</div><div class="s-desc">Cinematic LUTs &amp; DaVinci</div></div>
+      <div class="skill"><div class="s-ico">⚡</div><div class="s-name">Transitions</div><div class="s-desc">Dynamic cuts &amp; flow</div></div>
+      <div class="skill"><div class="s-ico">🎵</div><div class="s-name">Sound Design</div><div class="s-desc">Audio sync &amp; scoring</div></div>
+      <div class="skill"><div class="s-ico">📐</div><div class="s-name">Motion Graphics</div><div class="s-desc">Titles &amp; kinetic type</div></div>
+    </div>
+  </section>
+
+  <!-- WORKS -->
+  <section class="sec">
+    <div class="sec-head">
+      <span class="sec-num">04</span>
+      <h2 class="sec-title">Works</h2>
+      <div class="sec-rule"></div>
+    </div>
+    <div class="wgrid">
+
+      <div class="witem">
+        <div class="wthumb" onclick="loadVid(this,'dQw4w9WgXcQ')">
+          <div class="pring"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></div>
+          <div class="wlbl">Cinematic Showreel · 2024</div>
+        </div>
+        <div class="winfo">
+          <div><div class="wtitle">Cinematic Showreel 2024</div><div class="wsub">COMPILATION · 3:42</div></div>
+          <div class="wtag">Featured</div>
+        </div>
+      </div>
+
+      <div class="witem">
+        <div class="wthumb" onclick="loadVid(this,'dQw4w9WgXcQ')">
+          <div class="pring"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></div>
+          <div class="wlbl">Short Film Edit</div>
+        </div>
+        <div class="winfo">
+          <div><div class="wtitle">Short Film Colour Grade</div><div class="wsub">NARRATIVE · 8:15</div></div>
+          <div class="wtag">Grade</div>
+        </div>
+      </div>
+
+      <div class="witem">
+        <div class="wthumb" onclick="loadVid(this,'dQw4w9WgXcQ')">
+          <div class="pring"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></div>
+          <div class="wlbl">Music Video</div>
+        </div>
+        <div class="winfo">
+          <div><div class="wtitle">Music Video Fast Cuts</div><div class="wsub">MOTION · 4:00</div></div>
+          <div class="wtag">Motion</div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- SERVICES -->
+  <section class="sec">
+    <div class="sec-head">
+      <span class="sec-num">05</span>
+      <h2 class="sec-title">Services</h2>
+      <div class="sec-rule"></div>
+    </div>
+    <div class="svgrid">
+      <div class="srv"><div class="sv-ico">🎥</div><div class="sv-name">Video Editing</div><div class="sv-desc">Full-service editing from rough cut to final master.</div></div>
+      <div class="srv"><div class="sv-ico">🌈</div><div class="sv-name">Color Grading</div><div class="sv-desc">Mood-defining colour work that transforms footage into cinema.</div></div>
+      <div class="srv"><div class="sv-ico">💫</div><div class="sv-name">Motion Design</div><div class="sv-desc">Animated titles, VFX overlays, graphics that elevate the story.</div></div>
+      <div class="srv"><div class="sv-ico">✂️</div><div class="sv-name">Reels & Shorts</div><div class="sv-desc">Punchy short-form edits optimised for social media.</div></div>
+    </div>
+  </section>
+
+  <!-- LANGUAGES -->
+  <section class="sec">
+    <div class="sec-head">
+      <span class="sec-num">06</span>
+      <h2 class="sec-title">Languages</h2>
+      <div class="sec-rule"></div>
+    </div>
+    <div class="lrow">
+      <div class="litem">
+        <span class="lemoji">🇬🇧</span>
+        <div><div class="lname">English</div><div class="llevel">Fluent</div></div>
+      </div>
+      <div class="litem">
+        <span class="lemoji">🇮🇳</span>
+        <div><div class="lname">Tamil</div><div class="llevel">Native</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="footer">
+    <div class="ft-name">Mohammed Thakir</div>
+    <div class="ft-copy">© 2024 · Video Editor</div>
+  </footer>
+
+</div>
+
+<script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script><script>
+function loadVid(el, id) {
+  const f = document.createElement('iframe');
+  f.src = 
